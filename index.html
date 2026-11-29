@@ -730,7 +730,7 @@ async function doUnlock(ev) {
   $('u-btn').disabled = true;
   $('flower').classList.remove('wilt');
   $('flower').classList.add('busy');
-  setMsg('u-msg', 'Đang giải mã…');
+  setMsg('u-msg', auto ? 'Đang mở…' : 'Đang giải mã…');   // trang thông thường (bấm nút Mở) báo "Đang mở…"; đăng nhập quản trị bằng mật khẩu vẫn báo "Đang giải mã…"
   try {
     let dek = null, role = 'admin';
     try { dek = await openHeader(pw, S.file); } catch (e) { dek = null; }
@@ -1344,11 +1344,14 @@ $('selBtn').addEventListener('click', () => { selecting = !selecting; if (!selec
 $('selMove').addEventListener('click', async () => {
   const ids = Array.from(sel);
   if (!ids.length) return;
+  const nl = ids.filter(id => { const x = byId(id); return x && x.lk; }).length;
+  if (nl && S.role !== 'admin') return setMsg('msg', nl + ' ảnh đã bị quản trị khóa 🔒, chỉ tài khoản quản trị mới chuyển được sang album khác. Hãy bỏ chọn các ảnh đó rồi chuyển lại.', 'err');
   const to = S.album === 'g' ? 'r' : 'g', idset = new Set(ids);
   $('selMove').disabled = true;
   setMsg('msg', 'Đang chuyển…');
   try {
-    await mutateIndex(arr => arr.map(x => idset.has(x.id) ? Object.assign({}, x, { al: to }) : x));
+    // kiểm tra lại trên danh mục mới nhất: ảnh vừa bị khóa ở nơi khác thì người dùng thường cũng không chuyển được
+    await mutateIndex(arr => arr.map(x => idset.has(x.id) && (S.role === 'admin' || !x.lk) ? Object.assign({}, x, { al: to }) : x));
     sel.clear();
     renderGrid();
     setMsg('msg', 'Đã chuyển ' + ids.length + ' ảnh sang "' + ALBUM_NAME[to] + '".', 'ok');
