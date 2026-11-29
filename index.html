@@ -317,7 +317,6 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
     <div id="selBar" class="bar" hidden>
       <span id="selCount" class="muted"></span>
       <span class="spacer"></span>
-      <button id="selAll" type="button" class="ghost">Chọn tất cả</button>
       <button id="selMove" type="button" class="ghost">Chuyển album</button>
       <button id="selLock" type="button" class="ghost" hidden>🔒 Khóa ảnh</button>
       <button id="selUnlock" type="button" class="ghost" hidden>Mở khóa ảnh</button>
@@ -1377,7 +1376,6 @@ async function setLock(v) {
 }
 $('selLock').addEventListener('click', () => setLock(true));
 $('selUnlock').addEventListener('click', () => setLock(false));
-$('selAll').addEventListener('click', () => { visible().forEach(x => sel.add(x.id)); renderGrid(); });
 $('selDl').addEventListener('click', downloadSelected);
 $('selDel').addEventListener('click', async () => {
   const ids = Array.from(sel);
