@@ -113,8 +113,36 @@ button.ghost:not(:disabled):hover{background:var(--sel);filter:none}
   100%{transform:translate3d(var(--dx),112vh,0) rotate(400deg) rotateX(360deg)}
 }
 #branch{position:fixed;top:0;right:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95}
-@media (max-width:640px){#branch{width:62vw;max-width:230px}}
-@media (prefers-reduced-motion:reduce){.petal{display:none}}
+#branch2{position:fixed;bottom:0;left:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95;transform:rotate(180deg)}
+@media (max-width:640px){#branch,#branch2{width:62vw;max-width:230px}}
+#burst{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
+.bp{position:absolute;left:var(--px);top:var(--py);width:var(--s);height:calc(var(--s)*.8);margin:calc(var(--s)*-.4) 0 0 calc(var(--s)*-.5);border-radius:150% 0 150% 0;
+  background:radial-gradient(circle at 30% 30%,#fff3f7 0%,#ffc2d4 55%,#f58fb0 100%);
+  animation:burst 1.3s cubic-bezier(.15,.7,.3,1) forwards;will-change:transform,opacity}
+@keyframes burst{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(.5);opacity:.95}
+  100%{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--r)) scale(1);opacity:0}
+}
+/* ---------- nút kiểu cánh hoa ---------- */
+:root{--btn2:#f27ba3;--glow:rgba(207,47,107,.30)}
+@media (prefers-color-scheme:dark){:root{--btn2:#e0629a;--glow:rgba(255,158,188,.22)}}
+button{border-radius:20px 6px 20px 6px;padding:10px 20px;font-weight:500;letter-spacing:.01em;
+  background:linear-gradient(135deg,var(--btn2),var(--btn));
+  transition:filter .15s,transform .15s,box-shadow .15s,background-color .15s}
+button:not(:disabled):not(.navb):active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{box-shadow:none}
+#upBtn,#selDl,#v-dl,#s-btn,#u-btn,#repoForm button[type="submit"]{box-shadow:0 4px 12px var(--glow)}
+#upBtn:not(:disabled):hover,#selDl:not(:disabled):hover,#v-dl:not(:disabled):hover,#s-btn:not(:disabled):hover,#u-btn:not(:disabled):hover,#repoForm button[type="submit"]:hover{box-shadow:0 7px 18px var(--glow);transform:translateY(-1px)}
+#upBtn::before{content:"🌸 "}
+button.ghost{border-color:var(--border);border-color:color-mix(in srgb,var(--accent) 38%,var(--border))}
+button.ghost:not(:disabled):hover{border-color:var(--accent)}
+button.ghost.danger{border-color:color-mix(in srgb,var(--err) 45%,var(--border))}
+button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-color:var(--err)}
+.tabs button{font-weight:500}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--btn2),var(--btn));border-color:transparent}
+.tabs button:not([aria-selected="true"]):hover{background:var(--sel)}
+@media (prefers-reduced-motion:reduce){.petal,.bp{display:none}}
 </style>
 </head>
 <body>
@@ -132,6 +160,7 @@ button.ghost:not(:disabled):hover{background:var(--sel);filter:none}
       <circle r="1.2" fill="#ffe08a"/>
     </g>
   </defs>
+  <g id="bgrp">
   <g fill="none" stroke="#7a5246" stroke-linecap="round">
     <path d="M304 14 C 250 26, 200 18, 150 58 S 70 108, 14 96" stroke-width="5"/>
     <path d="M205 34 C 196 66, 178 84, 156 112" stroke-width="3"/>
@@ -148,7 +177,10 @@ button.ghost:not(:disabled):hover{background:var(--sel);filter:none}
   <use href="#bl" transform="translate(100,36) scale(.8) rotate(15)"/>
   <use href="#bl" transform="translate(92,96) scale(.95) rotate(-5)"/>
   <use href="#bl" transform="translate(28,98) scale(.8) rotate(25)"/>
+  </g>
 </svg>
+<svg id="branch2" viewBox="0 0 300 200" aria-hidden="true"><use href="#bgrp"/></svg>
+<div id="burst" aria-hidden="true"></div>
 <div id="petals" aria-hidden="true"></div>
 <div class="wrap">
 
@@ -1310,6 +1342,32 @@ setupEyes();
     p.style.setProperty('--dx', r(-120, 120).toFixed(0) + 'px');
     box.appendChild(p);
   }
+})();
+
+/* ---------- nhấn/chạm: cánh hoa bung ra rồi mờ dần ---------- */
+(function burstPetals() {
+  const box = $('burst');
+  if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const r = (a, b) => a + Math.random() * (b - a);
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (box.childElementCount > 60) return;
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('span');
+      const ang = (i / n) * Math.PI * 2 + r(-0.4, 0.4);
+      const dist = r(35, 85);
+      p.className = 'bp';
+      p.style.setProperty('--px', e.clientX + 'px');
+      p.style.setProperty('--py', e.clientY + 'px');
+      p.style.setProperty('--s', r(9, 16).toFixed(1) + 'px');
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (Math.sin(ang) * dist + r(20, 50)).toFixed(0) + 'px');
+      p.style.setProperty('--r', r(-300, 300).toFixed(0) + 'deg');
+      p.addEventListener('animationend', () => p.remove(), { once: true });
+      box.appendChild(p);
+    }
+  }, { passive: true });
 })();
 
 init();
