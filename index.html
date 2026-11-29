@@ -1114,7 +1114,9 @@ async function uploadFiles(fileList) {
   const album = S.album;   // ảnh tải lên vào album đang mở
   if (!files.length || !S.dek) return;
   if (upBusy) return setMsg('msg', 'Đang tải lên, hãy đợi xong rồi thêm tiếp.', 'err');
-  upBusy = true; stopUpload = false;
+  upBusy = true;   // giữ cờ bận trong lúc hỏi mật khẩu để không mở thêm đợt tải khác
+  if (!(await askPassword('Nhập mật khẩu để tải ' + files.length + ' ảnh lên'))) { upBusy = false; return; }
+  stopUpload = false;
   let resolveDone; upDone = new Promise(r => { resolveDone = r; });
   $('upBtn').disabled = true;
   const pending = [], errs = [];
@@ -1167,7 +1169,7 @@ function askPassword(title, needAdmin) {   // needAdmin = true: chỉ nhận m�
     pmResolve = res;
     pmAdmin = !!needAdmin;
     $('pm-title').textContent = title;
-    $('pm-lbl').textContent = pmAdmin ? 'Có ảnh đã khóa: nhập mật khẩu quản trị để xác nhận' : 'Nhập mật khẩu để xác nhận xóa';
+    $('pm-lbl').textContent = pmAdmin ? 'Có ảnh đã khóa: nhập mật khẩu quản trị để xác nhận' : 'Nhập mật khẩu để xác nhận';
     $('pm-pw').value = '';
     setMsg('pm-msg', '');
     $('pm').hidden = false;
