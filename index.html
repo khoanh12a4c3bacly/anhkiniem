@@ -112,8 +112,13 @@ button.ghost:not(:disabled):hover{background:var(--sel);filter:none}
   50%{transform:translate3d(calc(var(--dx)*.5),55vh,0) rotate(200deg) rotateX(180deg)}
   100%{transform:translate3d(var(--dx),112vh,0) rotate(400deg) rotateX(360deg)}
 }
-#branch{position:fixed;top:0;right:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95}
-#branch2{position:fixed;bottom:0;left:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95;transform:rotate(180deg)}
+#branch{position:fixed;top:0;right:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95;overflow:visible;
+  transform-origin:100% 0;animation:swayA 6.5s ease-in-out infinite alternate;will-change:transform}
+#branch2{position:fixed;bottom:0;left:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95;overflow:visible;
+  transform-origin:0 100%;animation:swayB 7.5s ease-in-out -2.5s infinite alternate;will-change:transform}
+/* hai cành đung đưa nhẹ quanh góc màn hình nơi cành mọc ra; thời lượng khác nhau nên không đung đưa đồng bộ */
+@keyframes swayA{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes swayB{from{transform:rotate(4deg)}to{transform:rotate(-5deg)}}
 @media (max-width:640px){#branch,#branch2{width:62vw;max-width:230px}}
 #burst{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
 .bp{position:absolute;left:var(--px);top:var(--py);width:var(--s);height:calc(var(--s)*.8);margin:calc(var(--s)*-.4) 0 0 calc(var(--s)*-.5);border-radius:150% 0 150% 0;
@@ -230,7 +235,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
   <use href="#bl" transform="translate(28,98) scale(.8) rotate(25)"/>
   </g>
 </svg>
-<svg id="branch2" viewBox="0 0 300 200" aria-hidden="true"><use href="#bgrp"/></svg>
+<svg id="branch2" viewBox="0 0 300 200" aria-hidden="true"><use href="#bgrp" transform="rotate(180 150 100)"/></svg>
 <div id="burst" aria-hidden="true"></div>
 <div id="petals" aria-hidden="true"></div>
 <div class="wrap">
