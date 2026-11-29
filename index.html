@@ -171,6 +171,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 #v-unlock form{animation:rise .6s .25s both;text-align:center}
 #v-unlock form label{text-align:left}
 #v-unlock form button{display:block;margin:16px auto 0;min-width:150px}
+.tile .lockb{position:absolute;top:6px;left:6px;z-index:1;font-size:.8rem;line-height:1;padding:3px 5px;border-radius:10px;background:rgba(0,0,0,.55)}
 #v-unlock input:focus{animation:glowPulse 1.8s ease-in-out infinite}
 #flower{display:block;width:86px;height:86px;margin:0 auto 4px;overflow:visible;filter:drop-shadow(0 4px 10px var(--glow));
   animation:sway 4.5s ease-in-out infinite;transition:transform .7s cubic-bezier(.2,1.4,.4,1),filter .4s}
@@ -318,6 +319,8 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
       <span class="spacer"></span>
       <button id="selAll" type="button" class="ghost">Chọn tất cả</button>
       <button id="selMove" type="button" class="ghost">Chuyển album</button>
+      <button id="selLock" type="button" class="ghost" hidden>🔒 Khóa ảnh</button>
+      <button id="selUnlock" type="button" class="ghost" hidden>Mở khóa ảnh</button>
       <button id="selDl" type="button">Tải về</button>
       <button id="selDel" type="button" class="ghost danger">Xóa</button>
     </div>
@@ -333,7 +336,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
       <label>Nhập lại mật khẩu quản trị mới
         <input id="n-pw2" type="password" autocomplete="new-password">
       </label>
-      <label>Mật khẩu người dùng — chỉ xem và tải lên ảnh; xóa ảnh vẫn cần mật khẩu quản trị (để trống nếu không đổi)
+      <label>Mật khẩu người dùng — xem, tải lên và xóa ảnh thường; ảnh đã khóa 🔒 chỉ mật khẩu quản trị mới xóa được (để trống nếu không đổi)
         <input id="n-upw" type="password" autocomplete="new-password">
       </label>
       <label>Nhập lại mật khẩu người dùng
@@ -368,7 +371,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 <div id="pm" hidden>
   <div class="card">
     <h1 id="pm-title"></h1>
-    <label>Nhập mật khẩu quản trị để xác nhận
+    <label><span id="pm-lbl">Nhập mật khẩu để xác nhận</span>
       <input id="pm-pw" type="password" autocomplete="off">
     </label>
     <div class="bar" style="margin-top:14px">
@@ -514,7 +517,7 @@ function normItems(a) {
   return (Array.isArray(a) ? a : []).filter(x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id)).map(x => ({
     id: x.id, name: String(x.name || 'ảnh'), type: String(x.type || ''), size: +x.size || 0, mod: +x.mod || 0,
     added: +x.added || 0, w: +x.w || 0, h: +x.h || 0, tt: String(x.tt || ''), so: x.so ? String(x.so) : '', st: x.st ? String(x.st) : '',
-    pv: String(x.pv || ''), sp: x.sp ? String(x.sp) : '',
+    pv: String(x.pv || ''), sp: x.sp ? String(x.sp) : '', lk: x.lk ? 1 : 0,   // lk = ảnh bị quản trị khóa (chỉ quản trị mới xóa được)
     al: x.al === 'r' ? 'r' : 'g'   // g = album tập thể, r = ảnh riêng (ảnh cũ mặc định vào album tập thể)
   }));
 }
@@ -871,6 +874,12 @@ function makeTile(it) {
   chk.className = 'chk';
   chk.textContent = '✓';
   b.append(ext, cap, chk);
+  if (it.lk) {
+    const lb = document.createElement('span');
+    lb.className = 'lockb';
+    lb.textContent = '🔒';
+    b.appendChild(lb);
+  }
   b.addEventListener('click', () => { if (selecting) toggleSel(it.id); else openViewer(it.id); });
   return b;
 }
@@ -898,6 +907,8 @@ function renderGrid() {
   $('selBtn').textContent = selecting ? 'Xong' : 'Chọn';
   $('selCount').textContent = 'Đã chọn ' + sel.size;
   $('selDl').disabled = $('selDel').disabled = $('selMove').disabled = !sel.size;
+  $('selLock').hidden = $('selUnlock').hidden = S.role !== 'admin';
+  $('selLock').disabled = $('selUnlock').disabled = !sel.size;
 }
 function toggleSel(id) {
   if (sel.has(id)) sel.delete(id); else sel.add(id);
@@ -905,6 +916,7 @@ function toggleSel(id) {
   if (t) t.classList.toggle('sel', sel.has(id));
   $('selCount').textContent = 'Đã chọn ' + sel.size;
   $('selDl').disabled = $('selDel').disabled = $('selMove').disabled = !sel.size;
+  $('selLock').disabled = $('selUnlock').disabled = !sel.size;
 }
 
 /* ---------- xem ảnh gốc ---------- */
@@ -933,6 +945,7 @@ async function showViewer() {
   $('v-meta').textContent = [fmtSize(it.size), it.w ? it.w + '×' + it.h : '', it.added ? new Date(it.added).toLocaleString('vi-VN') : '', it.pv ? 'đang xem bản xem trước, tải về là bản gốc' : ''].filter(Boolean).join(' · ');
   $('v-prev').hidden = vIdx <= 0;
   $('v-next').hidden = vIdx >= vList.length - 1;
+  $('v-del').hidden = !!it.lk && S.role !== 'admin';   // ảnh đã khóa: người dùng thường không thấy nút xóa
   if (vURL) { URL.revokeObjectURL(vURL); vURL = null; }
   vData = null;
   const img = $('v-img');
@@ -1149,12 +1162,14 @@ async function uploadFiles(fileList) {
 }
 
 /* ---------- xác nhận mật khẩu và xóa ---------- */
-let pmResolve = null, pmBusy = false;
-function askPassword(title) {
+let pmResolve = null, pmBusy = false, pmAdmin = false;
+function askPassword(title, needAdmin) {   // needAdmin = true: chỉ nhận mật khẩu quản trị (có ảnh đã khóa)
   return new Promise(res => {
     if (pmResolve) pmResolve(false);
     pmResolve = res;
+    pmAdmin = !!needAdmin;
     $('pm-title').textContent = title;
+    $('pm-lbl').textContent = pmAdmin ? 'Có ảnh đã khóa: nhập mật khẩu quản trị để xác nhận' : 'Nhập mật khẩu để xác nhận xóa';
     $('pm-pw').value = '';
     setMsg('pm-msg', '');
     $('pm').hidden = false;
@@ -1174,15 +1189,20 @@ async function pmConfirm() {
   pmBusy = true; $('pm-ok').disabled = true;
   setMsg('pm-msg', 'Đang kiểm tra…');
   try {
-    if (await verifyAdmin(pw)) closePm(true);
-    else { setMsg('pm-msg', 'Sai mật khẩu quản trị.', 'err'); $('pm-pw').select(); }
+    const ok = (await verifyAdmin(pw)) || (!pmAdmin && (await verifyUser(pw)));
+    if (ok) closePm(true);
+    else { setMsg('pm-msg', pmAdmin ? 'Sai mật khẩu quản trị.' : 'Sai mật khẩu.', 'err'); $('pm-pw').select(); }
   } finally { pmBusy = false; $('pm-ok').disabled = false; }
 }
 async function verifyAdmin(pw) {
   try { await openHeader(pw, S.hdr); return true; } catch (e) { return false; }
 }
+async function verifyUser(pw) {
+  if (!S.hdr || !S.hdr.u) return false;
+  try { await openHeader(pw, S.hdr.u); return true; } catch (e) { return false; }
+}
 async function deleteItems(ids) {
-  const items = ids.map(byId).filter(Boolean);
+  const items = ids.map(byId).filter(x => x && (S.role === 'admin' || !x.lk));   // ảnh khóa chỉ quản trị mới xóa được
   if (!items.length) return;
   const idset = new Set(items.map(x => x.id));
   setMsg('msg', 'Đang xóa…');
@@ -1337,12 +1357,33 @@ $('selMove').addEventListener('click', async () => {
     $('selMove').disabled = !sel.size;
   }
 });
+async function setLock(v) {
+  if (S.role !== 'admin') return;
+  const ids = Array.from(sel);
+  if (!ids.length) return;
+  const idset = new Set(ids);
+  $('selLock').disabled = $('selUnlock').disabled = true;
+  setMsg('msg', v ? 'Đang khóa…' : 'Đang mở khóa…');
+  try {
+    await mutateIndex(arr => arr.map(x => idset.has(x.id) ? Object.assign({}, x, { lk: v ? 1 : 0 }) : x));
+    sel.clear();
+    renderGrid();
+    setMsg('msg', (v ? 'Đã khóa ' : 'Đã mở khóa ') + ids.length + ' ảnh.' + (v ? ' Chỉ mật khẩu quản trị mới xóa được các ảnh này.' : ''), 'ok');
+  } catch (e) {
+    setMsg('msg', e.message, 'err');
+    renderGrid();
+  }
+}
+$('selLock').addEventListener('click', () => setLock(true));
+$('selUnlock').addEventListener('click', () => setLock(false));
 $('selAll').addEventListener('click', () => { visible().forEach(x => sel.add(x.id)); renderGrid(); });
 $('selDl').addEventListener('click', downloadSelected);
 $('selDel').addEventListener('click', async () => {
   const ids = Array.from(sel);
   if (!ids.length) return;
-  if (await askPassword('Xóa ' + ids.length + ' ảnh đã chọn?')) deleteItems(ids);
+  const nl = ids.filter(id => { const x = byId(id); return x && x.lk; }).length;
+  if (nl && S.role !== 'admin') return setMsg('msg', nl + ' ảnh đã bị quản trị khóa 🔒, không xóa được bằng mật khẩu thường. Hãy bỏ chọn các ảnh đó rồi xóa lại.', 'err');
+  if (await askPassword('Xóa ' + ids.length + ' ảnh đã chọn?', nl > 0)) deleteItems(ids);
 });
 $('q').addEventListener('input', () => { S.query = $('q').value; renderGrid(); });
 $('lockBtn').addEventListener('click', async () => {
@@ -1374,7 +1415,7 @@ $('v-dl').addEventListener('click', async () => {
 $('v-del').addEventListener('click', async () => {
   const it = vList[vIdx];
   if (!it) return;
-  if (!(await askPassword('Xóa "' + it.name + '"?'))) return;
+  if (!(await askPassword('Xóa "' + it.name + '"?', !!it.lk))) return;
   closeViewer();
   await deleteItems([it.id]);
 });
