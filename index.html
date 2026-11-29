@@ -168,7 +168,9 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
   animation:shimmer 3.5s linear infinite,rise .6s .12s both}
 #v-unlock h1::before{content:none}
-#v-unlock form{animation:rise .6s .25s both}
+#v-unlock form{animation:rise .6s .25s both;text-align:center}
+#v-unlock form label{text-align:left}
+#v-unlock form button{display:block;margin:16px auto 0;min-width:150px}
 #v-unlock input:focus{animation:glowPulse 1.8s ease-in-out infinite}
 #flower{display:block;width:86px;height:86px;margin:0 auto 4px;overflow:visible;filter:drop-shadow(0 4px 10px var(--glow));
   animation:sway 4.5s ease-in-out infinite;transition:transform .7s cubic-bezier(.2,1.4,.4,1),filter .4s}
@@ -384,7 +386,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 const API = 'https://api.github.com';
 /* Nút "Mở" dùng mật khẩu này để mở kho. Mật khẩu người dùng trong mục Quản trị phải đặt đúng bằng chuỗi này.
    Lưu ý: chuỗi nằm ngay trong mã trang nên ai xem mã nguồn cũng thấy. */
-const OPEN_PW = 'sakura-12a4-kho-anh-2026';
+const OPEN_PW = 'khoanhkiniem12a4';
 const ITER = 600000;
 const IDLE_MS = 10 * 60 * 1000;
 const MAX_BYTES = 50 * 1024 * 1024;   // mỗi ảnh tối đa 50MB (giới hạn thực tế của Contents API qua trình duyệt)
