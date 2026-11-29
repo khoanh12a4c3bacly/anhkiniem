@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Kho ảnh</title>
+<title>Kho Ảnh 12a4</title>
 <style>
 :root{--bg:#fff5f8;--g1:#fff9fb;--g2:#ffe5ee;--card:#fffdfd;--text:#3b2a31;--muted:#8a6a77;--accent:#c2255f;--btn:#cf2f6b;--border:#f4cddb;--err:#c62828;--ok:#2e7d32;--sel:#ffe3ec;--ov:rgba(20,8,13,.94);--shadow:0 6px 24px rgba(207,47,107,.10)}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1217;--g1:#1b1217;--g2:#2c1823;--card:#26191f;--text:#f3e6eb;--muted:#b99ca8;--accent:#ff9ebc;--btn:#c23a72;--border:#4a303b;--err:#ff6b6b;--ok:#66bb6a;--sel:#43232f;--shadow:0 6px 24px rgba(0,0,0,.35)}}
@@ -281,7 +281,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
       <circle r="5" fill="#e8628f"/>
       <circle r="2" fill="#ffe08a"/>
     </svg>
-    <h1>Kho ảnh</h1>
+    <h1>Kho Ảnh 12a4</h1>
     <form id="unlockForm">
       <label>Mật khẩu
         <input id="u-pw" type="password" autocomplete="off" required>
@@ -293,8 +293,8 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 
   <section id="v-main" class="card" hidden>
     <div id="tabs" class="tabs" role="tablist">
-      <button id="tab-g" type="button" role="tab" aria-selected="true">Album ảnh chụp tập thể <span class="n"></span></button>
-      <button id="tab-r" type="button" role="tab" aria-selected="false">Ảnh riêng <span class="n"></span></button>
+      <button id="tab-g" type="button" role="tab" aria-selected="true">Album ảnh chụp tập thể 12a4 <span class="n"></span></button>
+      <button id="tab-r" type="button" role="tab" aria-selected="false">Ảnh riêng 12a4 <span class="n"></span></button>
     </div>
     <div class="bar">
       <span id="stat" class="muted"></span>
@@ -788,7 +788,7 @@ function enterMain(stale) {
 }
 
 /* ---------- thư viện ---------- */
-const ALBUM_NAME = { g: 'Album ảnh chụp tập thể', r: 'Ảnh riêng' };
+const ALBUM_NAME = { g: 'Album ảnh chụp tập thể 12a4', r: 'Ảnh riêng 12a4' };
 const sel = new Set();
 let selecting = false;
 const thumbURL = new Map();
@@ -1514,7 +1514,7 @@ async function unlockFx() {
 /* mở kho thành công: cánh hoa nở bung từ giữa màn hình rồi mờ dần */
 function spiralAt(x, y, o) {
   const box = $('burst');
-  if (!box || noMotion() || box.childElementCount > 260) return;
+  if (!box || noMotion() || box.childElementCount > 500) return;
   const r = (a, b) => a + Math.random() * (b - a);
   const per = Math.ceil(o.n / o.waves);
   for (let w = 0; w < o.waves; w++) {
@@ -1543,10 +1543,11 @@ function spiralAt(x, y, o) {
 }
 function bloom() {
   if (noMotion()) return;
-  const reach = Math.min(innerWidth, innerHeight) * 0.75;
-  spiralAt(innerWidth / 2, innerHeight * 0.38, {
-    n: innerWidth < 640 ? 72 : 132, waves: 4, Rmin: reach * 0.35, Rmax: reach * 1.05,
-    dur: 2.2, size: 20, gap: 0.14
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  const full = Math.hypot(cx, cy);   // khoảng cách từ tâm tới góc xa nhất: cánh hoa phủ kín màn hình
+  spiralAt(cx, cy, {
+    n: innerWidth < 640 ? 120 : 220, waves: 5, Rmin: full * 0.25, Rmax: full * 1.1,
+    dur: 2.6, size: 26, gap: 0.16
   });
 }
 
