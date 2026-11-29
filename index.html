@@ -194,7 +194,6 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
   70%{opacity:.9}
   100%{transform:translateX(var(--R)) rotate(var(--r)) scale(1);opacity:0}
 }
-@media (prefers-reduced-motion:reduce){.petal,.bp,.sp{display:none}#v-repo,#v-setup,#v-unlock,#v-main,#u-btn,#s-btn,#flower,#flower .pt,#v-unlock::before,#v-unlock h1,#v-unlock form,#v-unlock input{animation:none!important}}
 </style>
 </head>
 <body>
@@ -754,7 +753,7 @@ async function doUnlock(ev) {
     setMsg('u-msg', e.message, 'err');
     $('u-pw').select();
     wilt();
-    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    if (!noMotion()) {
       $('u-pw').animate([{ borderColor: '#e53935', boxShadow: '0 0 0 5px rgba(229,57,53,.28)' }, {}], { duration: 800 });
       $('v-unlock').animate([
         { transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(9px)' },
@@ -1477,7 +1476,7 @@ setupEyes();
 /* ---------- cánh hoa anh đào rơi ---------- */
 (function petals() {
   const box = $('petals');
-  if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!box || noMotion()) return;
   const n = innerWidth < 640 ? 12 : 22;
   const r = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < n; i++) {
@@ -1496,7 +1495,7 @@ setupEyes();
 /* ---------- nhấn/chạm: cánh hoa bung ra rồi mờ dần ---------- */
 (function burstPetals() {
   const box = $('burst');
-  if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!box || noMotion()) return;
   const r = (a, b) => a + Math.random() * (b - a);
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1520,7 +1519,9 @@ setupEyes();
 })();
 
 /* ---------- hiệu ứng màn hình nhập mật khẩu ---------- */
-function noMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+/* Hiệu ứng luôn chạy, kể cả khi thiết bị bật "Giảm chuyển động". Muốn tôn trọng cài đặt đó trở lại thì đổi thành:
+   return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); */
+function noMotion() { return false; }
 function petalsAt(x, y, n, minD, maxD, dur, grav, size) {
   const box = $('burst');
   if (!box || noMotion() || box.childElementCount > 140) return;
