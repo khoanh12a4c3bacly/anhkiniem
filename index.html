@@ -170,7 +170,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 #v-unlock h1::before{content:none}
 #v-unlock form{animation:rise .6s .25s both;text-align:center}
 #v-unlock form label{text-align:left}
-#v-unlock form button{display:block;margin:16px auto 0;min-width:150px}
+#u-btn{display:block;margin:16px auto 0;min-width:150px}
 .tile .lockb{position:absolute;top:6px;left:6px;z-index:1;font-size:.8rem;line-height:1;padding:3px 5px;border-radius:10px;background:rgba(0,0,0,.55)}
 #v-unlock input:focus{animation:glowPulse 1.8s ease-in-out infinite}
 #flower{display:block;width:86px;height:86px;margin:0 auto 4px;overflow:visible;filter:drop-shadow(0 4px 10px var(--glow));
@@ -749,6 +749,7 @@ async function doUnlock(ev) {
     enterMain(stale);
     if (fx) fx.cancel();
     $('flower').classList.remove('open', 'wilt', 'busy');
+    setMsg('u-msg', '');
     refresh();
   } catch (e) {
     setMsg('u-msg', e.message, 'err');
@@ -1302,6 +1303,7 @@ function lock() {
   $('grid').textContent = '';
   ['o-pw', 'n-pw', 'n-pw2', 'n-token', 'n-upw', 'n-upw2', 'q'].forEach(id => { $(id).value = ''; });
   setMsg('msg', '');
+  setMsg('u-msg', '');
   resetEyes();
   init();
 }
