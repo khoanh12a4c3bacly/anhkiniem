@@ -1106,11 +1106,8 @@ async function uploadOne(f, album) {
            w: thumb ? thumb.w : 0, h: thumb ? thumb.h : 0, tt: thumb ? thumb.type : '', so, st,
            pv: prev ? prev.type : '', sp, al: album };
 }
-function setProg(done, total, text) {
-  $('prog').hidden = false;
-  $('progBar').max = total;
-  $('progBar').value = done;
-  $('progText').textContent = text;
+function setProg() {   // đang tải lên: chỉ hiện đúng một dòng chữ, không hiện tên ảnh hay thanh tiến trình
+  setMsg('msg', 'Đang tải…');
 }
 async function uploadFiles(fileList) {
   const files = Array.from(fileList || []);
@@ -1153,9 +1150,9 @@ async function uploadFiles(fileList) {
     upBusy = false;
     $('upBtn').disabled = false;
     const parts = [];
-    if (ok) parts.push('Đã tải lên ' + ok + ' ảnh vào "' + ALBUM_NAME[album] + '".');
-    if (skipped) parts.push('Bỏ qua ' + skipped + ' ảnh đã có.');
-    if (stopUpload) parts.push('Đã dừng theo yêu cầu.');
+    if (ok) parts.push('Đã tải lên.');
+    else if (skipped) parts.push('Ảnh này đã có rồi.');
+    if (stopUpload) parts.push('Đã dừng.');
     if (errs.length) parts.push('Lỗi:\n' + errs.join('\n'));
     setMsg('msg', parts.join('\n') || 'Không có gì để tải lên.', errs.length ? 'err' : 'ok');
     resolveDone();
@@ -1214,7 +1211,7 @@ async function deleteItems(ids) {
     let failed = 0, n = 0;
     for (const it of items) {
       n++;
-      setMsg('msg', 'Đang xóa tệp trên GitHub ' + n + '/' + items.length + '…');
+      setMsg('msg', 'Đang xóa…');
       const targets = [['o/' + it.id + '.bin', it.so]];
       if (it.tt) targets.push(['t/' + it.id + '.bin', it.st]);
       if (it.pv) targets.push(['p/' + it.id + '.bin', it.sp]);
@@ -1223,7 +1220,7 @@ async function deleteItems(ids) {
       }
     }
     setMsg('msg', failed ? 'Đã gỡ ' + items.length + ' ảnh khỏi danh mục nhưng ' + failed + ' tệp chưa xóa được trên GitHub (vẫn được mã hóa).'
-      : 'Đã xóa ' + items.length + ' ảnh. Lưu ý: bản mã hóa cũ vẫn nằm trong lịch sử commit của repo.', failed ? 'err' : 'ok');
+      : 'Đã xóa.', failed ? 'err' : 'ok');
   } catch (e) {
     setMsg('msg', e.message, 'err');
   }
