@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Kho ảnh</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--text:#1c1e21;--muted:#6b7280;--accent:#2563eb;--btn:#2563eb;--border:#d7dbe0;--err:#c62828;--ok:#2e7d32;--sel:#e8effd;--ov:rgba(8,10,14,.94)}
-@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1c1f24;--text:#e6e8eb;--muted:#9aa3ad;--accent:#4c8dff;--btn:#2f6fe0;--border:#333a42;--err:#ff6b6b;--ok:#66bb6a;--sel:#26324a}}
+:root{--bg:#fff5f8;--g1:#fff9fb;--g2:#ffe5ee;--card:#fffdfd;--text:#3b2a31;--muted:#8a6a77;--accent:#c2255f;--btn:#cf2f6b;--border:#f4cddb;--err:#c62828;--ok:#2e7d32;--sel:#ffe3ec;--ov:rgba(20,8,13,.94);--shadow:0 6px 24px rgba(207,47,107,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1217;--g1:#1b1217;--g2:#2c1823;--card:#26191f;--text:#f3e6eb;--muted:#b99ca8;--accent:#ff9ebc;--btn:#c23a72;--border:#4a303b;--err:#ff6b6b;--ok:#66bb6a;--sel:#43232f;--shadow:0 6px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg) linear-gradient(165deg,var(--g1),var(--g2)) fixed;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 .wrap{max-width:1100px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:16px}
@@ -87,9 +87,69 @@ summary{cursor:pointer;color:var(--muted);font-size:.9rem}
   .grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
   #viewer .top{padding:6px 8px}
 }
+
+/* ---------- chủ đề hoa anh đào ---------- */
+::selection{background:var(--sel)}
+progress{accent-color:var(--accent)}
+.wrap{position:relative;z-index:1}
+.card{box-shadow:var(--shadow);border-radius:16px}
+h1::before{content:"🌸 "}
+input:focus{border-color:var(--accent)}
+button{transition:filter .15s,transform .15s}
+button:not(:disabled):hover{filter:brightness(1.08)}
+button.ghost:not(:disabled):hover{background:var(--sel);filter:none}
+.tile{transition:transform .15s,box-shadow .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 14px rgba(207,47,107,.18)}
+.tabs button[aria-selected="true"]{box-shadow:0 3px 10px rgba(207,47,107,.28)}
+#drop{background:linear-gradient(135deg,transparent,var(--sel));border-color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.empty::before{content:"🌸";display:block;font-size:2rem;margin-bottom:6px}
+#petals{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:0;left:var(--x);width:var(--s);height:calc(var(--s)*.8);border-radius:150% 0 150% 0;
+  background:radial-gradient(circle at 30% 30%,#fff3f7 0%,#ffc2d4 55%,#f58fb0 100%);opacity:.8;
+  animation:fall var(--d) linear var(--dl) infinite;will-change:transform}
+@keyframes fall{
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg) rotateX(0deg)}
+  50%{transform:translate3d(calc(var(--dx)*.5),55vh,0) rotate(200deg) rotateX(180deg)}
+  100%{transform:translate3d(var(--dx),112vh,0) rotate(400deg) rotateX(360deg)}
+}
+#branch{position:fixed;top:0;right:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95}
+@media (max-width:640px){#branch{width:62vw;max-width:230px}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}}
 </style>
 </head>
 <body>
+<svg id="branch" viewBox="0 0 300 200" aria-hidden="true">
+  <defs>
+    <g id="bl">
+      <g fill="#ffc9d9" stroke="#f08fb0" stroke-width=".7">
+        <ellipse cx="0" cy="-9" rx="6.2" ry="10"/>
+        <ellipse cx="0" cy="-9" rx="6.2" ry="10" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-9" rx="6.2" ry="10" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-9" rx="6.2" ry="10" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-9" rx="6.2" ry="10" transform="rotate(288)"/>
+      </g>
+      <circle r="3" fill="#e8628f"/>
+      <circle r="1.2" fill="#ffe08a"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#7a5246" stroke-linecap="round">
+    <path d="M304 14 C 250 26, 200 18, 150 58 S 70 108, 14 96" stroke-width="5"/>
+    <path d="M205 34 C 196 66, 178 84, 156 112" stroke-width="3"/>
+    <path d="M128 72 C 120 44, 100 28, 78 14" stroke-width="2.6"/>
+    <path d="M250 22 C 258 48, 252 66, 236 84" stroke-width="2.4"/>
+  </g>
+  <use href="#bl" transform="translate(262,24) scale(1.1) rotate(10)"/>
+  <use href="#bl" transform="translate(222,26) scale(.95) rotate(-20)"/>
+  <use href="#bl" transform="translate(236,86) scale(.9) rotate(30)"/>
+  <use href="#bl" transform="translate(196,40) scale(1.15) rotate(5)"/>
+  <use href="#bl" transform="translate(156,112) scale(1) rotate(-15)"/>
+  <use href="#bl" transform="translate(150,60) scale(1.05) rotate(40)"/>
+  <use href="#bl" transform="translate(78,14) scale(.85) rotate(-30)"/>
+  <use href="#bl" transform="translate(100,36) scale(.8) rotate(15)"/>
+  <use href="#bl" transform="translate(92,96) scale(.95) rotate(-5)"/>
+  <use href="#bl" transform="translate(28,98) scale(.8) rotate(25)"/>
+</svg>
+<div id="petals" aria-hidden="true"></div>
 <div class="wrap">
 
   <section id="v-loading" class="card narrow">
@@ -1232,6 +1292,25 @@ function resetEyes() {
   });
 }
 setupEyes();
+
+/* ---------- cánh hoa anh đào rơi ---------- */
+(function petals() {
+  const box = $('petals');
+  if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const n = innerWidth < 640 ? 12 : 22;
+  const r = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('span');
+    const d = r(10, 19);
+    p.className = 'petal';
+    p.style.setProperty('--x', r(0, 100).toFixed(1) + '%');
+    p.style.setProperty('--s', r(9, 18).toFixed(1) + 'px');
+    p.style.setProperty('--d', d.toFixed(1) + 's');
+    p.style.setProperty('--dl', (-r(0, d)).toFixed(1) + 's');
+    p.style.setProperty('--dx', r(-120, 120).toFixed(0) + 'px');
+    box.appendChild(p);
+  }
+})();
 
 init();
 })();
