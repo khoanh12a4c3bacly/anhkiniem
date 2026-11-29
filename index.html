@@ -283,8 +283,8 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
     </svg>
     <h1>Kho Ảnh 12a4</h1>
     <form id="unlockForm">
-      <label>Mật khẩu
-        <input id="u-pw" type="password" autocomplete="off" required>
+      <label id="u-label" hidden>Mật khẩu quản trị
+        <input id="u-pw" type="password" autocomplete="off">
       </label>
       <button id="u-btn" type="submit">Mở</button>
       <p id="u-msg" class="msg"></p>
@@ -341,6 +341,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
         <input id="n-token" type="password" autocomplete="off">
       </label>
       <button id="applyBtn" type="button" class="ghost">Áp dụng</button>
+      <button id="rmUserBtn" type="button" class="ghost danger">Xóa mật khẩu người dùng</button>
       <p class="muted">Đổi mật khẩu không phải mã hóa lại ảnh nên diễn ra gần như tức thì.</p>
     </details>
   </section>
@@ -381,6 +382,9 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 'use strict';
 
 const API = 'https://api.github.com';
+/* Nút "Mở" dùng mật khẩu này để mở kho. Mật khẩu người dùng trong mục Quản trị phải đặt đúng bằng chuỗi này.
+   Lưu ý: chuỗi nằm ngay trong mã trang nên ai xem mã nguồn cũng thấy. */
+const OPEN_PW = 'sakura-12a4-kho-anh-2026';
 const ITER = 600000;
 const IDLE_MS = 10 * 60 * 1000;
 const MAX_BYTES = 50 * 1024 * 1024;   // mỗi ảnh tối đa 50MB (giới hạn thực tế của Contents API qua trình duyệt)
@@ -717,7 +721,8 @@ async function doSetup(ev) {
 
 async function doUnlock(ev) {
   ev.preventDefault();
-  const pw = $('u-pw').value;
+  const auto = !$('u-pw').value;   // để trống (hoặc ô bị ẩn) = bấm nút Mở bằng mật khẩu có sẵn
+  const pw = auto ? OPEN_PW : $('u-pw').value;
   $('u-btn').disabled = true;
   $('flower').classList.remove('wilt');
   $('flower').classList.add('busy');
@@ -728,7 +733,7 @@ async function doUnlock(ev) {
     if (!dek && S.file.u) {
       try { dek = await openHeader(pw, S.file.u); role = 'user'; } catch (e) { dek = null; }
     }
-    if (!dek) throw new Error('Sai mật khẩu.');
+    if (!dek) throw new Error(auto ? 'Nút Mở chưa được thiết lập: hãy vào địa chỉ trang kèm #admin, đăng nhập quản trị rồi đặt "Mật khẩu người dùng" đúng bằng mã trong OPEN_PW.' : 'Sai mật khẩu.');
     let p;
     try { p = await openIndexPayload(dek, S.file); } catch (e) { throw new Error('Không giải mã được danh mục (file bị hỏng hoặc bị sửa).'); }
     S.dek = dek; S.role = role; S.hdr = hdrOf(S.file); S.token = p.token || null;
@@ -1236,6 +1241,30 @@ async function applySettings() {
   }
 }
 
+/* xóa mật khẩu người dùng: chỉ gỡ lớp bọc khóa của người dùng, mật khẩu quản trị giữ nguyên */
+async function removeUserPw() {
+  if (S.role !== 'admin') return setMsg('msg', 'Chỉ quản trị mới được xóa mật khẩu người dùng.', 'err');
+  if (!S.hdr || !S.hdr.u) return setMsg('msg', 'Hiện chưa có mật khẩu người dùng nào.', 'err');
+  const cur = $('o-pw').value;
+  if (!cur) return setMsg('msg', 'Hãy nhập mật khẩu quản trị hiện tại.', 'err');
+  if (upBusy) return setMsg('msg', 'Đang tải lên, hãy thử lại sau.', 'err');
+  if (!confirm('Xóa mật khẩu người dùng? Từ nay người dùng không mở được kho nữa. Mật khẩu quản trị vẫn giữ nguyên.')) return;
+  $('rmUserBtn').disabled = true;
+  setMsg('msg', 'Đang xử lý…');
+  try {
+    if (!(await verifyAdmin(cur))) throw new Error('Mật khẩu quản trị hiện tại không đúng.');
+    const hdr = Object.assign({}, S.hdr);
+    delete hdr.u;
+    await mutateIndex(a => a, { hdr, token: null });
+    ['o-pw', 'n-pw', 'n-pw2', 'n-token', 'n-upw', 'n-upw2'].forEach(id => { $(id).value = ''; });
+    setMsg('msg', 'Đã xóa mật khẩu người dùng. Mật khẩu quản trị không đổi.', 'ok');
+  } catch (e) {
+    setMsg('msg', e.message, 'err');
+  } finally {
+    $('rmUserBtn').disabled = false;
+  }
+}
+
 /* ---------- khóa và tự khóa ---------- */
 function lock() {
   session++;
@@ -1323,6 +1352,7 @@ $('lockBtn').addEventListener('click', async () => {
   lock();
 });
 $('applyBtn').addEventListener('click', applySettings);
+$('rmUserBtn').addEventListener('click', removeUserPw);
 $('pm-ok').addEventListener('click', pmConfirm);
 $('pm-cancel').addEventListener('click', () => closePm(false));
 $('pm-pw').addEventListener('keydown', e => {
@@ -1550,6 +1580,14 @@ function bloom() {
     dur: 2.6, size: 26, gap: 0.16
   });
 }
+
+/* ô mật khẩu quản trị chỉ hiện khi địa chỉ trang có đuôi #admin */
+function syncAdmin() {
+  $('u-label').hidden = location.hash !== '#admin';
+  if (!$('u-label').hidden) $('u-pw').focus();
+}
+window.addEventListener('hashchange', syncAdmin);
+syncAdmin();
 
 init();
 })();
