@@ -199,6 +199,19 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
   70%{opacity:.9}
   100%{transform:translateX(var(--R)) rotate(var(--r)) scale(1);opacity:0}
 }
+/* ---------- ghi chú phát sáng neon ---------- */
+@keyframes neonPulse{
+  0%,100%{text-shadow:0 0 4px #fff,0 0 9px #ff5c97,0 0 18px #ff2e7e,0 0 32px #ff2e7e,0 0 52px #d6195f;
+    box-shadow:0 0 6px rgba(255,46,126,.55),0 0 16px rgba(255,46,126,.35),inset 0 0 10px rgba(255,46,126,.18)}
+  50%{text-shadow:0 0 3px #fff,0 0 7px #ff5c97,0 0 13px #ff2e7e,0 0 22px #ff2e7e,0 0 34px #d6195f;
+    box-shadow:0 0 4px rgba(255,46,126,.40),0 0 10px rgba(255,46,126,.25),inset 0 0 7px rgba(255,46,126,.12)}
+}
+.neon-note{margin:18px 0 0;padding:12px 16px;text-align:center;font-weight:600;font-size:.95rem;line-height:1.45;
+  letter-spacing:.02em;overflow-wrap:anywhere;color:#fff;background:rgba(40,8,24,.88);
+  border:2px solid #ff5c97;border-radius:14px;animation:neonPulse 2.4s ease-in-out infinite}
+.neon-note::before{content:"✨ "}
+.neon-note::after{content:" ✨"}
+@media (max-width:640px){.neon-note{font-size:.88rem;padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -328,6 +341,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
       <button id="selDel" type="button" class="ghost danger">Xóa</button>
     </div>
     <div id="grid" class="grid"></div>
+    <p id="albumNote" class="neon-note" role="note"></p>
     <details id="settings">
       <summary>Quản trị: đổi mật khẩu / token</summary>
       <label>Mật khẩu quản trị hiện tại (bắt buộc)
@@ -803,6 +817,10 @@ function enterMain(stale) {
 
 /* ---------- thư viện ---------- */
 const ALBUM_NAME = { g: 'Album ảnh chụp tập thể 12a4', r: 'Ảnh riêng 12a4' };
+const ALBUM_NOTE = {
+  g: 'Đây là nơi để ảnh chụp tập thể, nếu bạn tải ảnh khác vui lòng qua phần ảnh riêng.',
+  r: 'Đây là nơi để ảnh riêng, nếu bạn tải ảnh chụp tập thể vui lòng qua phần album ảnh chụp tập thể.'
+};
 const sel = new Set();
 let selecting = false;
 const thumbURL = new Map();
@@ -906,6 +924,7 @@ function renderGrid() {
     t.setAttribute('aria-selected', String(k === S.album));
     t.querySelector('.n').textContent = '(' + S.items.filter(x => x.al === k).length + ')';
   });
+  $('albumNote').textContent = ALBUM_NOTE[S.album];
   $('selMove').textContent = 'Chuyển sang ' + ALBUM_NAME[S.album === 'g' ? 'r' : 'g'];
   $('selBar').hidden = !selecting;
   $('selBtn').textContent = selecting ? 'Xong' : 'Chọn';
