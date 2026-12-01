@@ -199,19 +199,15 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
   70%{opacity:.9}
   100%{transform:translateX(var(--R)) rotate(var(--r)) scale(1);opacity:0}
 }
-/* ---------- ghi chú phát sáng neon ---------- */
-@keyframes neonPulse{
-  0%,100%{text-shadow:0 0 4px #fff,0 0 9px #ff5c97,0 0 18px #ff2e7e,0 0 32px #ff2e7e,0 0 52px #d6195f;
-    box-shadow:0 0 6px rgba(255,46,126,.55),0 0 16px rgba(255,46,126,.35),inset 0 0 10px rgba(255,46,126,.18)}
-  50%{text-shadow:0 0 3px #fff,0 0 7px #ff5c97,0 0 13px #ff2e7e,0 0 22px #ff2e7e,0 0 34px #d6195f;
-    box-shadow:0 0 4px rgba(255,46,126,.40),0 0 10px rgba(255,46,126,.25),inset 0 0 7px rgba(255,46,126,.12)}
-}
-.neon-note{margin:18px 0 0;padding:12px 16px;text-align:center;font-weight:600;font-size:.95rem;line-height:1.45;
-  letter-spacing:.02em;overflow-wrap:anywhere;color:#fff;background:rgba(40,8,24,.88);
-  border:2px solid #ff5c97;border-radius:14px;animation:neonPulse 2.4s ease-in-out infinite}
+/* ---------- ghi chú phát sáng neon (nhẹ: bóng đổ tĩnh, chỉ animate opacity) ---------- */
+@keyframes neonPulse{from{opacity:.35}to{opacity:1}}
+.neon-note{position:relative;margin:0 0 14px;padding:11px 16px;text-align:center;font-weight:600;font-size:.95rem;line-height:1.45;
+  letter-spacing:.02em;overflow-wrap:anywhere;color:#fff;background:#2a0a1b;border:2px solid #ff7aa9;border-radius:14px;
+  text-shadow:0 0 5px #ff2e7e,0 0 12px #ff2e7e;box-shadow:0 0 8px rgba(255,46,126,.55)}
 .neon-note::before{content:"✨ "}
-.neon-note::after{content:" ✨"}
-@media (max-width:640px){.neon-note{font-size:.88rem;padding:10px 12px}}
+.neon-note::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 18px 3px #ff2e7e;opacity:.35;animation:neonPulse 1.8s ease-in-out infinite alternate;will-change:opacity}
+@media (max-width:640px){.neon-note{font-size:.88rem;padding:9px 12px}}
 </style>
 </head>
 <body>
@@ -312,6 +308,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
   </section>
 
   <section id="v-main" class="card" hidden>
+    <p id="albumNote" class="neon-note" role="note"></p>
     <div id="tabs" class="tabs" role="tablist">
       <button id="tab-g" type="button" role="tab" aria-selected="true">Album ảnh chụp tập thể 12a4 <span class="n"></span></button>
       <button id="tab-r" type="button" role="tab" aria-selected="false">Ảnh riêng 12a4 <span class="n"></span></button>
@@ -341,7 +338,6 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
       <button id="selDel" type="button" class="ghost danger">Xóa</button>
     </div>
     <div id="grid" class="grid"></div>
-    <p id="albumNote" class="neon-note" role="note"></p>
     <details id="settings">
       <summary>Quản trị: đổi mật khẩu / token</summary>
       <label>Mật khẩu quản trị hiện tại (bắt buộc)
