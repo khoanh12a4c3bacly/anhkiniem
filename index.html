@@ -105,12 +105,12 @@ button.ghost:not(:disabled):hover{background:var(--sel);filter:none}
 .empty::before{content:"🌸";display:block;font-size:2rem;margin-bottom:6px}
 #petals{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .petal{position:absolute;top:0;left:var(--x);width:var(--s);height:calc(var(--s)*.8);border-radius:150% 0 150% 0;
-  background:radial-gradient(circle at 30% 30%,#fff3f7 0%,#ffc2d4 55%,#f58fb0 100%);opacity:.8;
+  background:#ffc2d4;opacity:.8;
   animation:fall var(--d) linear var(--dl) infinite;will-change:transform}
 @keyframes fall{
-  0%{transform:translate3d(0,-8vh,0) rotate(0deg) rotateX(0deg)}
-  50%{transform:translate3d(calc(var(--dx)*.5),55vh,0) rotate(200deg) rotateX(180deg)}
-  100%{transform:translate3d(var(--dx),112vh,0) rotate(400deg) rotateX(360deg)}
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+  50%{transform:translate3d(calc(var(--dx)*.5),55vh,0) rotate(200deg)}
+  100%{transform:translate3d(var(--dx),112vh,0) rotate(400deg)}
 }
 #branch{position:fixed;top:0;right:0;width:min(46vw,340px);height:auto;z-index:0;pointer-events:none;opacity:.95;overflow:visible;
   transform-origin:100% 0;animation:swayA 6.5s ease-in-out infinite alternate;will-change:transform}
@@ -814,8 +814,8 @@ function enterMain(stale) {
 /* ---------- thư viện ---------- */
 const ALBUM_NAME = { g: 'Album ảnh chụp tập thể 12a4', r: 'Ảnh riêng 12a4' };
 const ALBUM_NOTE = {
-  g: 'Đây là nơi để ảnh chụp tập thể, nếu bạn tải ảnh khác vui lòng qua phần ảnh riêng.',
-  r: 'Đây là nơi để ảnh riêng, nếu bạn tải ảnh chụp tập thể vui lòng qua phần album ảnh chụp tập thể.'
+  g: 'Đây là nơi để ảnh chụp tập thể, nếu bạn tải ảnh khác vui lòng qua phần “ảnh riêng”.',
+  r: 'Đây là nơi để ảnh riêng, nếu bạn tải ảnh chụp tập thể vui lòng qua phần “album ảnh chụp tập thể”.'
 };
 const sel = new Set();
 let selecting = false;
@@ -841,6 +841,7 @@ function setThumb(tile, url) {
   if (old) { old.src = url; return; }
   const img = document.createElement('img');
   img.alt = '';
+  img.decoding = 'async';
   img.draggable = false;
   img.src = url;
   tile.insertBefore(img, tile.firstChild);
