@@ -402,7 +402,7 @@ button.ghost.danger:not(:disabled):hover{background:rgba(198,40,40,.10);border-c
 const API = 'https://api.github.com';
 /* Nút "Mở" dùng mật khẩu này để mở kho. Mật khẩu người dùng trong mục Quản trị phải đặt đúng bằng chuỗi này.
    Lưu ý: chuỗi nằm ngay trong mã trang nên ai xem mã nguồn cũng thấy. */
-const OPEN_PW = 'khoanhkiniem12a4';
+const OPEN_PW = 'khoanh12a4';
 const ITER = 600000;
 const IDLE_MS = 10 * 60 * 1000;
 const MAX_BYTES = 50 * 1024 * 1024;   // mỗi ảnh tối đa 50MB (giới hạn thực tế của Contents API qua trình duyệt)
@@ -882,17 +882,14 @@ function makeTile(it) {
   b.type = 'button';
   b.className = 'tile' + (sel.has(it.id) ? ' sel' : '');
   b.dataset.id = it.id;
-  b.title = it.name;
+  b.setAttribute('aria-label', 'Xem ảnh');   // không hiện tên ảnh ở ô xem trước
   const ext = document.createElement('span');
   ext.className = 'ext';
   ext.textContent = (it.name.includes('.') ? it.name.split('.').pop() : 'ảnh').slice(0, 5).toUpperCase();
-  const cap = document.createElement('span');
-  cap.className = 'cap';
-  cap.textContent = it.name;
   const chk = document.createElement('span');
   chk.className = 'chk';
   chk.textContent = '✓';
-  b.append(ext, cap, chk);
+  b.append(ext, chk);
   if (it.lk) {
     const lb = document.createElement('span');
     lb.className = 'lockb';
@@ -1256,7 +1253,7 @@ async function applySettings() {
   if (!cur) return setMsg('msg', 'Hãy nhập mật khẩu quản trị hiện tại.', 'err');
   if (np && np.length < 12) return setMsg('msg', 'Mật khẩu quản trị mới cần ít nhất 12 ký tự.', 'err');
   if (np && np !== $('n-pw2').value) return setMsg('msg', 'Hai lần nhập mật khẩu quản trị mới không khớp.', 'err');
-  if (nu && nu.length < 12) return setMsg('msg', 'Mật khẩu người dùng cần ít nhất 12 ký tự.', 'err');
+  if (nu && nu.length < 10) return setMsg('msg', 'Mật khẩu người dùng cần ít nhất 10 ký tự.', 'err');
   if (nu && nu !== $('n-upw2').value) return setMsg('msg', 'Hai lần nhập mật khẩu người dùng không khớp.', 'err');
   if (nu && nu === (np || cur)) return setMsg('msg', 'Mật khẩu người dùng phải khác mật khẩu quản trị.', 'err');
   if (upBusy) return setMsg('msg', 'Đang tải lên, hãy thử lại sau.', 'err');
